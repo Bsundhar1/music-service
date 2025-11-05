@@ -1,10 +1,12 @@
 package com.abel.musicapp.music_service.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
-
 @Entity
 @Table(name = "playlists")
 @Getter
@@ -14,6 +16,7 @@ import java.util.List;
 @Builder
 @ToString(exclude = {"songs"})
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Playlist {
 
     @Id
@@ -21,23 +24,24 @@ public class Playlist {
     @EqualsAndHashCode.Include
     private Long id;
 
-    @Column(nullable = false)
+    @NotBlank(message = "Playlist name cannot be blank")
+    @Size(min = 2, max = 100, message = "Playlist name must be between 2 and 100 characters")
     private String name;
 
     private String description;
 
-    // A playlist can have multiple songs, and a song can be in multiple playlists
     @ManyToMany
     @JoinTable(
-            name = "playlist_songs", // join table name
-            joinColumns = @JoinColumn(name = "playlist_id"), // foreign key in join table for playlist
-            inverseJoinColumns = @JoinColumn(name = "song_id") // foreign key in join table for song
+            name = "playlist_songs",
+            joinColumns = @JoinColumn(name = "playlist_id"),
+            inverseJoinColumns = @JoinColumn(name = "song_id")
     )
+    @JsonIgnoreProperties({"album", "artists", "hibernateLazyInitializer", "handler"})
     private List<Song> songs;
 
-    // Helper method to calculate total duration of playlist
     public int getTotalDuration() {
         if (songs == null || songs.isEmpty()) return 0;
         return songs.stream().mapToInt(Song::getDuration).sum();
     }
 }
+

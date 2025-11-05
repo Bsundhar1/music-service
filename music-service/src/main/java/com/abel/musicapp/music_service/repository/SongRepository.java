@@ -10,13 +10,16 @@ import java.util.List;
 @Repository
 public interface SongRepository extends JpaRepository<Song, Long> {
 
-    // Derived query: find songs by title containing a keyword (case-insensitive)
+    // Find songs by title (case-insensitive)
     List<Song> findByTitleContainingIgnoreCase(String keyword);
 
-    // Derived query: find songs by album
-    List<Song> findByAlbumId(Long albumId);
+    // Find songs by album ID
+    List<Song> findByAlbum_Id(Long albumId);
 
-    // Custom query: find songs by artist name
+    // ✅ Find songs by genre (case-insensitive)
+    List<Song> findByGenreIgnoreCase(String genre);
+
+    // Find songs by artist name
     @Query("SELECT s FROM Song s JOIN s.artists a WHERE LOWER(a.name) = LOWER(:artistName)")
     List<Song> findSongsByArtistName(String artistName);
 }

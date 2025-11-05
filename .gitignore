@@ -1,0 +1,22 @@
+# Maven / Gradle
+target/
+!.mvn/wrapper/maven-wrapper.jar
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ IDEA / VS Code
+.idea/
+*.iml
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment / sensitive
+.env
+application-*.yml
+application-*.properties

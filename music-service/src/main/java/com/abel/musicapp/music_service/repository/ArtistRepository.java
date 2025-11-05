@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-public interface ArtistRepository {
+public interface ArtistRepository extends JpaRepository<Artist, Long>{
     // Derived query: find artists by genre
     List<Artist> findByGenre(String genre);
 

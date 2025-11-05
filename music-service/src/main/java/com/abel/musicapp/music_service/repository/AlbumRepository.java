@@ -14,7 +14,10 @@ public interface AlbumRepository extends JpaRepository<Album, Long> {
     List<Album> findByReleaseYear(int year);
 
     // Derived query: find albums by artist ID
-    List<Album> findByArtistId(Long artistId);
+    List<Album> findByArtist_Id(Long artistId);
+
+    List<Album> findByReleaseYearGreaterThan(int year);
+
 
     // Custom query: find albums containing a song title (case insensitive)
     @Query("SELECT al FROM Album al JOIN al.songs s WHERE LOWER(s.title) LIKE LOWER(CONCAT('%', :keyword, '%'))")
