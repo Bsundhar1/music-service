@@ -51,5 +51,7 @@ public class Song {
     @JsonIgnore
     private List<Artist> artists;
 
+    @Column(name = "file_path")
+    private String filePath; // To store uploaded audio file path or URL
 
 }

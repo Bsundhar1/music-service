@@ -21,4 +21,7 @@ public class SongDTO {
     private String genre;
 
     private Long albumId; // Link to album
+
+    private String filePath;
+
 }

@@ -34,7 +34,6 @@ public class AlbumController {
             album.setTitle(title);
             album.setReleaseYear(releaseYear);
 
-            // ✅ Link artist entity
             artistService.getArtistById(artistId).ifPresent(album::setArtist);
 
             Album savedAlbum = albumService.saveAlbum(album);
@@ -45,6 +44,7 @@ public class AlbumController {
             return ResponseEntity.badRequest().build();
         }
     }
+
 
     @GetMapping
     public ResponseEntity<List<Album>> getAllAlbums() {

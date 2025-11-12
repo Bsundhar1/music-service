@@ -27,21 +27,21 @@ public class SongController {
 
     @PostMapping
     public ResponseEntity<Song> createSong(@Valid @RequestBody SongDTO songDTO) {
-        // Fetch album entity
         Album album = albumService.getAlbumById(songDTO.getAlbumId())
                 .orElseThrow(() -> new RuntimeException("Album not found with id " + songDTO.getAlbumId()));
 
-        // Map DTO to entity
         Song song = Song.builder()
                 .title(songDTO.getTitle())
                 .duration(songDTO.getDuration())
                 .genre(songDTO.getGenre())
                 .album(album)
+                .filePath(songDTO.getFilePath()) // 👈 Added
                 .build();
 
         Song savedSong = songService.saveSong(song);
         return ResponseEntity.ok(savedSong);
     }
+
 
 
     @GetMapping
