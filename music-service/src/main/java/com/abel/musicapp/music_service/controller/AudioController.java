@@ -26,7 +26,7 @@ public class AudioController {
     @Autowired
     private SongRepository songRepository;
 
-    // Upload and optionally link to a song
+    // ✅ Upload audio and optionally link to a Song entity
     @PostMapping("/upload")
     public ResponseEntity<String> uploadAudio(
             @RequestParam("file") MultipartFile file,
@@ -42,21 +42,21 @@ public class AudioController {
                     Song song = songOpt.get();
                     song.setFilePath(file.getOriginalFilename());
                     songRepository.save(song);
-                    return ResponseEntity.ok("Uploaded and linked to song ID: " + songId);
+                    return ResponseEntity.ok("✅ Uploaded and linked to song ID: " + songId);
                 } else {
                     return ResponseEntity.status(404)
-                            .body("Song with ID " + songId + " not found — file uploaded but not linked");
+                            .body("⚠️ Song with ID " + songId + " not found — file uploaded but not linked.");
                 }
             }
 
-            return ResponseEntity.ok("Uploaded successfully (not linked): " + file.getOriginalFilename());
+            return ResponseEntity.ok("✅ Uploaded successfully: " + file.getOriginalFilename());
         } catch (IOException e) {
             e.printStackTrace();
-            return ResponseEntity.status(500).body("Upload failed");
+            return ResponseEntity.status(500).body("❌ Upload failed");
         }
     }
 
-    // Stream audio file for browser playback
+    // ✅ Stream audio for playback (supports .mp3, .wav, .flac, .ogg, .m4a)
     @GetMapping("/stream/{filename:.+}")
     public ResponseEntity<InputStreamResource> streamAudio(
             @PathVariable String filename,
@@ -64,7 +64,10 @@ public class AudioController {
 
         try {
             File file = Paths.get(uploadDir).resolve(filename).normalize().toFile();
-            if (!file.exists()) return ResponseEntity.notFound().build();
+            if (!file.exists()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(null);
+            }
 
             long fileLength = file.length();
             long rangeStart = 0;
@@ -85,17 +88,17 @@ public class AudioController {
 
             FileInputStream inputStream = new FileInputStream(file);
             inputStream.skip(rangeStart);
-
             InputStreamResource resource = new InputStreamResource(inputStream);
 
-            String mimeType = Files.probeContentType(file.toPath());
-            if (mimeType == null) mimeType = "audio/mpeg";
+            // ✅ Correct MIME type detection for all formats
+            String mimeType = getContentType(filename);
 
             HttpHeaders headers = new HttpHeaders();
             headers.add(HttpHeaders.CONTENT_TYPE, mimeType);
             headers.add(HttpHeaders.ACCEPT_RANGES, "bytes");
             headers.add(HttpHeaders.CONTENT_LENGTH, String.valueOf(contentLength));
             headers.add(HttpHeaders.CONTENT_RANGE, "bytes " + rangeStart + "-" + rangeEnd + "/" + fileLength);
+            headers.add(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"");
 
             HttpStatus status = (rangeHeader != null) ? HttpStatus.PARTIAL_CONTENT : HttpStatus.OK;
 
@@ -107,5 +110,16 @@ public class AudioController {
             e.printStackTrace();
             return ResponseEntity.status(500).build();
         }
+    }
+
+    // ✅ Helper method for correct MIME type detection
+    private String getContentType(String filename) {
+        String lower = filename.toLowerCase();
+        if (lower.endsWith(".mp3")) return "audio/mpeg";
+        if (lower.endsWith(".wav")) return "audio/wav";
+        if (lower.endsWith(".flac")) return "audio/x-flac";
+        if (lower.endsWith(".ogg")) return "audio/ogg";
+        if (lower.endsWith(".m4a")) return "audio/mp4";
+        return "application/octet-stream"; // fallback
     }
 }
